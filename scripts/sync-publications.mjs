@@ -12,7 +12,7 @@ const data = JSON.parse(readFileSync(file, 'utf8'));
 const norm = (t) => t.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
 const getJson = async (url, headers = {}) => {
-  const r = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'duker.me publication sync (mailto:emmanuel.duke@dukersltd.com)', ...headers } });
+  const r = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'duker.me publication sync (mailto:duke.emmanueleffiom@gmail.com)', ...headers } });
   if (!r.ok) throw new Error(`${url} → HTTP ${r.status}`);
   return r.json();
 };

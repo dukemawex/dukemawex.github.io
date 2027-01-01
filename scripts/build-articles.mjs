@@ -1,9 +1,3 @@
-// Generates the Writing section from content/articles/*.html:
-//   articles/index.html, articles/<slug>/index.html, the homepage "Writing" list,
-//   sitemap.xml and the llms.txt article list.
-// The output is committed (GitHub Pages serves it as-is), so there is still no deploy-time build.
-// Usage: node scripts/build-articles.mjs          write files
-//        node scripts/build-articles.mjs --check  exit 1 if any generated file is out of date
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,26 +5,24 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://duker.me';
 const FULL = 'Emmanuel Effiom Duke';
-const UPDATED = '2026-11-19'; // bump when page content changes meaningfully
-// Display order on the homepage and the index (newest/most relevant first)
+const EMAIL = 'duke.emmanueleffiom@gmail.com';
+const UPDATED = '2027-01-01';
 const ORDER = ['ai-outlook-jetbrains', 'tiny-aya-earth-nigerian-safety', 'metaculus-forecasting-bot', 'llm-knowledge-cutoff-probe', 'designing-teger-ai', 'secret-loyalties-audit', 'spd-real-transformer', 'spd-mechanism-clustering', 'deception-feature-universality', 'reward-generalization-early-warning'];
 const HOME_LIMIT = 3;
 
 const read = (f) => readFileSync(path.join(root, f), 'utf8');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const one = (re, s, what) => { const m = s.match(re); if (!m) throw new Error(`index.html: could not find ${what}`); return m[1] ?? m[0]; };
-const dt = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T09:00:00+01:00` : d); // ISO 8601 datetime for JSON-LD
+const dt = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T09:00:00+01:00` : d);
 const fmtDate = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-// ---- Shared pieces taken from the homepage so every page stays in sync ----
 const home = read('index.html');
 const csp = one(/<meta http-equiv="Content-Security-Policy"[^>]*\/>/, home, 'CSP');
-const headScript = one(/<script>\n {2}\/\* Runs before paint[\s\S]*?<\/script>/, home, 'head script');
+const headScript = one(/<script>\n[\s\S]*?<\/script>/, home, 'head script');
 const homeGraph = JSON.parse(one(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, home, 'JSON-LD'))['@graph'];
-const shared = homeGraph.filter((n) => ['WebSite', 'Person', 'Organization'].includes(n['@type']) || n['@id'] === `${SITE}/#portrait`);
+const shared = homeGraph.filter((n) => ['WebSite', 'Person'].includes(n['@type']) || n['@id'] === `${SITE}/#portrait`);
 const PERSON = `${SITE}/#person`, WEBSITE = `${SITE}/#website`;
 
-// ---- Load articles ----
 const all = readdirSync(path.join(root, 'content/articles')).filter((f) => f.endsWith('.html')).map((f) => {
   const raw = read(`content/articles/${f}`);
   const m = raw.match(/^<!--meta\n([\s\S]*?)\n-->\n([\s\S]*)$/);
@@ -44,28 +36,11 @@ const all = readdirSync(path.join(root, 'content/articles')).filter((f) => f.end
   const words = body.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
   return { ...meta, body, words, minutes: Math.max(1, Math.round(words / 220)), url: `${SITE}/articles/${meta.slug}/`, path: `/articles/${meta.slug}/` };
 });
-// External pieces (hosted elsewhere) are listed on the index but get no page, sitemap entry or ItemList entry.
 const elsewhere = all.filter((a) => a.external).sort((a, b) => b.date.localeCompare(a.date));
 const articles = all.filter((a) => !a.external);
 for (const a of articles) if (!ORDER.includes(a.slug)) throw new Error(`add "${a.slug}" to ORDER`);
 articles.sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug));
 
-// ---- Load expertise hubs (content/expertise/*.html) ----
-const HUB_ORDER = ['ai-engineer', 'ai-safety-researcher', 'ai-security', 'ai-forecasting', 'mechanical-engineer'];
-const hubs = readdirSync(path.join(root, 'content/expertise')).filter((f) => f.endsWith('.html')).map((f) => {
-  const m = read(`content/expertise/${f}`).match(/^<!--meta\n([\s\S]*?)\n-->\n([\s\S]*)$/);
-  if (!m) throw new Error(`expertise/${f}: missing <!--meta … --> header`);
-  const meta = JSON.parse(m[1]);
-  if (meta.slug + '.html' !== f) throw new Error(`expertise/${f}: slug must match the file name`);
-  for (const k of ['role', 'title', 'description', 'summary', 'projects']) if (!meta[k]) throw new Error(`expertise/${f}: missing ${k}`);
-  for (const s of meta.articles || []) if (!articles.find((a) => a.slug === s)) throw new Error(`expertise/${f}: unknown article ${s}`);
-  return { ...meta, articles: meta.articles || [], body: m[2].trim(), url: `${SITE}/expertise/${meta.slug}/`, path: `/expertise/${meta.slug}/` };
-});
-for (const h of hubs) if (!HUB_ORDER.includes(h.slug)) throw new Error(`add "${h.slug}" to HUB_ORDER`);
-hubs.sort((a, b) => HUB_ORDER.indexOf(a.slug) - HUB_ORDER.indexOf(b.slug));
-const hubsFor = (slug) => hubs.filter((h) => h.articles.includes(slug));
-
-// ---- Publications (content/publications.json, synced from ORCID by scripts/sync-publications.mjs) ----
 const pubs = JSON.parse(read('content/publications.json')).publications;
 const isMe = (n) => /\bDuke$/.test(n.trim());
 const doiLink = (p) => p.doi ? `<a class="doi" href="https://doi.org/${esc(p.doi)}">doi.org/${esc(p.doi)}</a>` : '';
@@ -104,13 +79,11 @@ const replaceBetween = (src, name, content, where) => {
   if (!re.test(src)) throw new Error(`${where}: missing <!--${name}:START--> … <!--${name}:END--> markers`);
   return src.replace(re, `<!--${name}:START (generated by scripts/build-articles.mjs from content/publications.json)-->\n${content}\n<!--${name}:END-->`);
 };
-for (const h of hubs) h.body = h.body.replace('<!--PUBLICATIONS-->', pubsList(''));
 
-// ---- Templates ----
 const ICON_SUN = '<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 const ICON_MOON = '<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
 const nav = (current) => {
-  const items = [['/', 'Home'], ['/about/', 'About'], ['/expertise/', 'Expertise'], ['/articles/', 'Writing'], ['/#ventures', 'Ventures'], ['/#projects', 'Projects'], ['#contact', 'Contact']];
+  const items = [['/', 'Home'], ['/about/', 'About'], ['/#projects', 'Projects'], ['/#publications', 'Research'], ['/articles/', 'Writing'], ['/talks/empowering-with-integrity/', 'Speaking'], ['#contact', 'Contact']];
   return `<nav aria-label="Primary">
   <div class="wrap">
     <a class="brand" href="/" aria-label="${FULL}, home">Emmanuel <span>Duke</span></a>
@@ -120,16 +93,26 @@ ${items.map(([h, l]) => `      <a href="${h}"${h === current ? ' aria-current="p
     <button class="kbtn menu-btn js-only" type="button" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="navlinks"><span class="bars"></span></button>
     <button class="kbtn theme-btn js-only" type="button" id="theme-btn" aria-label="Switch to dark theme"><span class="tb-in">${ICON_SUN}${ICON_MOON}</span></button>
   </div>
+  <div class="progress" aria-hidden="true"></div>
 </nav>`;
 };
 const footer = `<footer>
   <section class="wrap" id="contact" aria-labelledby="contact-h">
     <p class="kicker">Contact</p>
     <h2 class="h2 contact-h" id="contact-h">Work with Emmanuel.</h2>
-    <p class="contact-lede">For partnerships, product work, research collaboration or speaking, email <a href="mailto:emmanuel.duke@dukersltd.com">emmanuel.duke@dukersltd.com</a>.</p>
-    <p class="legal">© <span id="yr">2026</span> ${FULL} · <a href="https://duker.me/">duker.me</a> · <a href="https://dukersltd.com/">Dukers LTD</a></p>
+    <p class="contact-lede">For partnerships, product work, research collaboration or speaking, email <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
+    <div class="links">
+      <a href="https://github.com/dukemawex" rel="me">GitHub</a>
+      <a href="https://www.linkedin.com/in/emmanuel-duke-a5723320b/" rel="me">LinkedIn</a>
+      <a href="https://x.com/starduke001" rel="me">X</a>
+      <a href="https://scholar.google.com/citations?user=Y8si5ZgAAAAJ&amp;hl=en" rel="me">Scholar</a>
+      <a href="https://sciprofiles.com/profile/EmmanuelDuke" rel="me">SciProfiles</a>
+      <a href="https://orcid.org/0009-0009-9311-2792" rel="me">ORCID</a>
+    </div>
+    <p class="legal">© <span id="yr">2027</span> ${FULL} · <a href="https://duker.me/">duker.me</a></p>
   </section>
 </footer>`;
+const toTop = `<button class="to-top js-only" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>`;
 const crumbs = (trail) => `<nav class="crumbs" aria-label="Breadcrumb">
     <ol>${trail.map(([href, name], i) => i === trail.length - 1 ? `<li><span aria-current="page">${esc(name)}</span></li>` : `<li><a href="${href}">${esc(name)}</a></li>`).join('')}</ol>
   </nav>`;
@@ -144,7 +127,7 @@ const authorBox = `<aside class="author-box" aria-labelledby="author-h">
       </picture>
       <div>
         <h2 id="author-h">About the author</h2>
-        <p><a href="/about/" rel="author">${FULL}</a> is an AI engineer, mechanical engineer (B.Eng., University of Nigeria, Nsukka) and researcher, and the founder of <a href="https://dukersltd.com/">Dukers LTD</a>. Associated initiatives: <a href="https://tegerai.tech/">Teger AI</a> and <a href="https://transly.software/">Transly</a>.</p>
+        <p><a href="/about/" rel="author">${FULL}</a> is an AI engineer, mechanical engineer, researcher and product builder. <a href="/#projects">Explore selected projects</a> or <a href="/articles/">read his technical writing</a>.</p>
       </div>
     </aside>`;
 const externalCard = (a, level = 2) => `<article class="post-card external">
@@ -164,7 +147,7 @@ const page = ({ url, title, description, ogType, extraMeta = '', graph, body, cu
   const ogImg = (og && og.src) ? (og.src.startsWith('http') ? og.src : SITE + og.src) : `${SITE}/assets/og/og-default.jpg`;
   const ogW = (og && og.width) || 1200;
   const ogH = (og && og.height) || 630;
-  const ogAlt = (og && og.alt) || `${FULL} — AI Engineer, Researcher and Founder of Dukers LTD`;
+  const ogAlt = (og && og.alt) || `${FULL} — AI Engineer, Researcher and Product Builder`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -223,14 +206,14 @@ ${body}
 
 ${footer}
 
+${toTop}
 <script src="/assets/js/base.js" defer></script>
 </body>
 </html>
 `;
 };
 
-// ---- Build ----
-const out = new Map(); // path -> contents
+const out = new Map();
 
 for (const a of articles) {
   const trail = [['/', 'Home'], ['/articles/', 'Writing'], [a.path, a.headline]];
@@ -249,25 +232,20 @@ for (const a of articles) {
   const og = a.og || null;
   const ogAbs = og ? SITE + og.src : (img ? SITE + img.src : `${SITE}/assets/og/og-default.jpg`);
   const posting = {
-      '@type': 'BlogPosting', '@id': `${a.url}#article`, headline: a.headline, description: a.description,
-      url: a.url, mainEntityOfPage: a.url, datePublished: dt(a.date), dateModified: dt(a.dateModified || a.date),
-      author: {
-        '@id': PERSON,
-        '@type': 'Person',
-        name: FULL,
-        url: `${SITE}/`,
-        sameAs: [
-          'https://github.com/dukemawex',
-          'https://huggingface.co/duke01',
-          'https://x.com/starduke001',
-          'https://www.linkedin.com/in/emmanuel-duke-a5723320b/',
-        ],
-      },
-      publisher: { '@id': PERSON }, isPartOf: { '@id': WEBSITE },
-      image: ogAbs,
-      keywords: (a.keywords || a.tags).join(', '),
-      isBasedOn: a.source.url, wordCount: a.words, inLanguage: 'en',
-    };
+    '@type': 'BlogPosting', '@id': `${a.url}#article`, headline: a.headline, description: a.description,
+    url: a.url, mainEntityOfPage: a.url, datePublished: dt(a.date), dateModified: dt(a.dateModified || a.date),
+    author: {
+      '@id': PERSON,
+      '@type': 'Person',
+      name: FULL,
+      url: `${SITE}/`,
+      sameAs: ['https://github.com/dukemawex', 'https://huggingface.co/duke01', 'https://x.com/starduke001', 'https://www.linkedin.com/in/emmanuel-duke-a5723320b/'],
+    },
+    publisher: { '@id': PERSON }, isPartOf: { '@id': WEBSITE },
+    image: ogAbs,
+    keywords: (a.keywords || a.tags).join(', '),
+    isBasedOn: a.source.url, wordCount: a.words, inLanguage: 'en',
+  };
   const faqBlock = (a.faq && a.faq.length) ? `
     <section class="faq" id="faq" aria-labelledby="faq-h">
       <h2 id="faq-h">Questions</h2>
@@ -278,13 +256,9 @@ ${a.faq.map((x, i) => `      <h3 id="faq-q${i + 1}">${esc(x.q)}</h3>
     posting,
     breadcrumbLd(a.url, trail),
     ...((a.faq && a.faq.length) ? [{
-      '@type': 'FAQPage',
-      '@id': `${a.url}#faq`,
-      url: `${a.url}#faq`,
+      '@type': 'FAQPage', '@id': `${a.url}#faq`, url: a.url,
       mainEntity: a.faq.map((x, i) => ({
-        '@type': 'Question',
-        '@id': `${a.url}#faq-q${i + 1}`,
-        name: x.q,
+        '@type': 'Question', '@id': `${a.url}#faq-q${i + 1}`, name: x.q,
         acceptedAnswer: { '@type': 'Answer', text: x.a },
       })),
     }] : []),
@@ -311,7 +285,7 @@ ${a.body.split('\n').map((l) => (l ? '      ' + l : l)).join('\n')}
 ${faqBlock}
     </div>
 
-    <p class="source-box">Code, data and full results: <a href="${a.source.url}">${esc(a.source.label)}</a> on GitHub.${hubsFor(a.slug).length ? ` Related expertise: ${hubsFor(a.slug).map((h) => `<a href="${h.path}">${esc(h.role)}</a>`).join(', ')}.` : ''}</p>
+    <p class="source-box">Code, data and full results: <a href="${a.source.url}">${esc(a.source.label)}</a> on GitHub.</p>
 
     ${authorBox}
   </article>
@@ -330,7 +304,7 @@ ${faqBlock}
 {
   const url = `${SITE}/articles/`, trail = [['/', 'Home'], ['/articles/', 'Writing']];
   const title = `Writing by ${FULL} | Articles`;
-  const description = `Articles by ${FULL} on AI forecasting, AI security, mechanistic interpretability, model evaluation and AI-safety research.`;
+  const description = `Articles by ${FULL} on AI engineering, cybersecurity, product development, forecasting and model evaluation.`;
   const ld = [
     {
       '@type': 'CollectionPage', '@id': `${url}#page`, url, name: title, description, isPartOf: { '@id': WEBSITE },
@@ -348,7 +322,7 @@ ${faqBlock}
     <div>
       <p class="kicker">Writing</p>
       <h1>Writing by ${FULL}</h1>
-      <p class="bio-lede">Technical notes on AI forecasting, AI security, model evaluation, interpretability and AI-safety research, written from my own projects, negative results included. I'm ${FULL}, founder of <a href="https://dukersltd.com/">Dukers LTD</a>; associated initiatives include <a href="https://tegerai.tech/">Teger AI</a> and <a href="https://transly.software/">Transly</a>.</p>
+      <p class="bio-lede">Technical notes on AI engineering, cybersecurity, product development, forecasting and model evaluation, written from my own work with negative results included. I'm ${FULL}, an AI engineer, researcher and product builder. <a href="/#projects">Explore my four selected projects</a>.</p>
     </div>
   </header>
 
@@ -368,160 +342,38 @@ ${faqBlock}
   }));
 }
 
-// Expertise hubs + index
-const hubCard = (h, level = 2) => `<article class="post-card">
-        <p class="tag">Expertise</p>
-        <h${level}><a href="${h.path}">${esc(h.role[0].toUpperCase() + h.role.slice(1))}</a></h${level}>
-        <p>${esc(h.summary)}</p>
-        <span class="go" aria-hidden="true">Explore →</span>
-      </article>`;
-for (const h of hubs) {
-  const trail = [['/', 'Home'], ['/expertise/', 'Expertise'], [h.path, h.role[0].toUpperCase() + h.role.slice(1)]];
-  const related = h.articles.map((s) => articles.find((a) => a.slug === s));
-  const others = hubs.filter((x) => x !== h);
-  const ld = [
-    {
-      '@type': 'WebPage', '@id': `${h.url}#page`, url: h.url, name: h.title, description: h.description,
-      isPartOf: { '@id': WEBSITE }, about: [{ '@id': PERSON }, { '@type': 'Thing', name: h.role }], mainEntity: { '@id': PERSON },
-      breadcrumb: { '@id': `${h.url}#breadcrumb` }, inLanguage: 'en', dateModified: dt(UPDATED),
-      ...(related.length ? { hasPart: related.map((a) => ({ '@id': `${a.url}#article` })) } : {}),
-    },
-    ...related.map((a) => ({ '@type': 'BlogPosting', '@id': `${a.url}#article`, headline: a.headline, url: a.url, author: { '@id': PERSON }, datePublished: dt(a.date) })),
-    ...(h.publications ? scholarlyLd : []),
-    breadcrumbLd(h.url, trail),
-  ];
-  out.set(`expertise/${h.slug}/index.html`, page({
-    url: h.url, title: h.title, description: h.description, ogType: 'profile', graph: ld, current: '/expertise/',
-    body: `<main class="wrap bio">
-  ${crumbs(trail)}
-
-  <header class="bio-head single">
-    <div>
-      <h1><span class="eyebrow">${FULL}</span>${esc(h.role[0].toUpperCase() + h.role.slice(1))}</h1>
-      <p class="bio-lede">${esc(h.summary)}</p>
-    </div>
-  </header>
-
-  <div class="prose hub-prose">
-${h.body.split('\n').map((l) => (l ? '    ' + l : l)).join('\n')}
-  </div>
-
-  <section class="hub-work" aria-labelledby="work-h">
-    <h2 id="work-h">Selected work</h2>
-    <ul class="hub-list">
-      ${h.projects.map((p) => `<li><a href="${esc(p.url)}">${esc(p.name)}</a><span>${esc(p.note)}</span></li>`).join('\n      ')}
-    </ul>
-  </section>
-${related.length ? `
-  <section class="more-posts" aria-labelledby="writing-h">
-    <h2 id="writing-h">Related writing</h2>
-    <div class="posts">
-      ${related.map((a) => card(a)).join('\n      ')}
-    </div>
-  </section>
-` : ''}
-  <section class="more-posts" aria-labelledby="areas-h">
-    <h2 id="areas-h">Other areas</h2>
-    <div class="posts">
-      ${others.map((x) => hubCard(x, 3)).join('\n      ')}
-    </div>
-  </section>
-
-  <div class="post-article">
-    ${authorBox}
-  </div>
-</main>`,
-  }));
-}
 {
-  const url = `${SITE}/expertise/`, trail = [['/', 'Home'], ['/expertise/', 'Expertise']];
-  const title = `Expertise | ${FULL}: AI Engineering & Research`;
-  const description = `${FULL}'s areas of work: AI engineering, AI safety research, AI security, AI forecasting and LLM evaluation, and mechanical-engineering research.`;
-  const ld = [
-    {
-      '@type': 'CollectionPage', '@id': `${url}#page`, url, name: title, description, isPartOf: { '@id': WEBSITE }, about: { '@id': PERSON },
-      breadcrumb: { '@id': `${url}#breadcrumb` }, inLanguage: 'en', dateModified: dt(UPDATED),
-      mainEntity: { '@type': 'ItemList', itemListElement: hubs.map((h, i) => ({ '@type': 'ListItem', position: i + 1, url: h.url, name: h.role })) },
-    },
-    breadcrumbLd(url, trail),
-  ];
-  out.set('expertise/index.html', page({
-    url, title, description, ogType: 'website', graph: ld, current: '/expertise/',
-    body: `<main class="wrap bio">
-  ${crumbs(trail)}
-
-  <header class="bio-head single">
-    <div>
-      <p class="kicker">Expertise</p>
-      <h1>Expertise of ${FULL}</h1>
-      <p class="bio-lede">I'm ${FULL}, an AI engineer, researcher and the founder of <a href="https://dukersltd.com/">Dukers LTD</a>. My work spans building AI products, AI safety and security research, forecasting and evaluation, and mechanical-engineering research. Associated initiatives: <a href="https://tegerai.tech/">Teger AI</a> and <a href="https://transly.software/">Transly</a>.</p>
-    </div>
-  </header>
-
-  <section class="post-index" aria-label="Areas of expertise">
-    <div class="posts">
-      ${hubs.map((h) => hubCard(h, 2)).join('\n      ')}
-    </div>
-  </section>
-
-  <section class="hub-work" aria-labelledby="collab-h">
-    <h2 id="collab-h">Work with me</h2>
-    <p class="bio-lede">I'm open to remote collaboration with research groups, startups and mission-driven organisations anywhere in the world: AI product engineering, AI safety and security research, forecasting and evaluation, and energy research. Email <a href="mailto:emmanuel.duke@dukersltd.com">emmanuel.duke@dukersltd.com</a>.</p>
-  </section>
-</main>`,
-  }));
-}
-
-// Homepage expertise links (between markers)
-let homeOut = replaceBetween(home, 'PUBLICATIONS', '    ' + pubsBlock, 'index.html');
-{
-  const re = /(<script type="application\/ld\+json">\n)([\s\S]*?)(\n<\/script>)/;
-  const g = JSON.parse(homeOut.match(re)[2]);
-  g['@graph'] = [...g['@graph'].filter((n) => n['@type'] !== 'ScholarlyArticle'), ...scholarlyLd];
-  homeOut = homeOut.replace(re, (_, a, __, c) => a + JSON.stringify(g, null, 2) + c);
-}
-{
-  const re = /<!--EXPERTISE:START[\s\S]*?<!--EXPERTISE:END-->/;
-  if (!re.test(home)) throw new Error('index.html: missing <!--EXPERTISE:START--> … <!--EXPERTISE:END--> markers');
-  homeOut = homeOut.replace(re, `<!--EXPERTISE:START (generated by scripts/build-articles.mjs)-->
-    <p class="hub-links">Explore by area: ${hubs.map((h) => `<a href="${h.path}">${esc(h.role)}</a>`).join(' · ')} · <a href="/expertise/">all expertise</a></p>
-    <!--EXPERTISE:END-->`);
-}
-
-// About page publications list (between markers)
-out.set('about/index.html', replaceBetween(read('about/index.html'), 'PUBLICATIONS', '      ' + pubsList('      '), 'about/index.html'));
-
-// Homepage list (between markers)
-{
+  let homeOut = replaceBetween(home, 'PUBLICATIONS', '    ' + pubsBlock, 'index.html');
+  {
+    const ldRe = /(<script type="application\/ld\+json">\n)([\s\S]*?)(\n<\/script>)/;
+    const graph = JSON.parse(homeOut.match(ldRe)[2]);
+    graph['@graph'] = [...graph['@graph'].filter((n) => n['@type'] !== 'ScholarlyArticle'), ...scholarlyLd];
+    homeOut = homeOut.replace(ldRe, (_, start, __, end) => start + JSON.stringify(graph, null, 2) + end);
+  }
   const block = `<!--ARTICLES:START (generated by scripts/build-articles.mjs)-->
     <div class="posts">
       ${articles.slice(0, HOME_LIMIT).map((a) => card(a)).join('\n      ')}
     </div>
     <!--ARTICLES:END-->`;
-  const re = /<!--ARTICLES:START[\s\S]*?<!--ARTICLES:END-->/;
-  if (!re.test(home)) throw new Error('index.html: missing <!--ARTICLES:START--> … <!--ARTICLES:END--> markers');
-  out.set('index.html', homeOut.replace(re, block));
+  const articleRe = /<!--ARTICLES:START[\s\S]*?<!--ARTICLES:END-->/;
+  if (!articleRe.test(home)) throw new Error('index.html: missing <!--ARTICLES:START--> … <!--ARTICLES:END--> markers');
+  out.set('index.html', homeOut.replace(articleRe, block));
 }
 
-// Sitemap
+out.set('about/index.html', replaceBetween(read('about/index.html'), 'PUBLICATIONS', '      ' + pubsList('      '), 'about/index.html'));
+
 {
   const imgTags = (e) => {
     const imgs = e.images || (e.image ? [e.image] : []);
-    return imgs.map((img) => `
-    <image:image><image:loc>${img}</image:loc></image:image>`).join('');
+    return imgs.map((img) => `\n    <image:image><image:loc>${img}</image:loc></image:image>`).join('');
   };
   const entries = [
     { loc: `${SITE}/`, image: `${SITE}/assets/photos/portrait.jpg` },
     { loc: `${SITE}/about/`, image: `${SITE}/assets/photos/headshot-960.jpg` },
-    { loc: `${SITE}/expertise/` },
-    ...hubs.map((h) => ({ loc: h.url })),
     { loc: `${SITE}/articles/` },
     ...articles.map((a) => ({ loc: a.url, lastmod: a.dateModified || a.date, image: a.image && SITE + a.image.src })),
-    { loc: `${SITE}/talks/empowering-with-integrity/`, lastmod: '2026-11-06', images: [
-      `${SITE}/assets/photos/keynote-ilorin-01.jpg`,
-      `${SITE}/assets/talks/empowering-with-integrity/slide-01.jpg`,
-    ] },
-    { loc: `${SITE}/speaking/emmanuel-duke-empowering-with-integrity-slides.pdf`, lastmod: '2026-11-06' },
+    { loc: `${SITE}/talks/empowering-with-integrity/`, lastmod: UPDATED, images: [`${SITE}/assets/photos/keynote-ilorin-01.jpg`, `${SITE}/assets/talks/empowering-with-integrity/slide-01.jpg`] },
+    { loc: `${SITE}/speaking/emmanuel-duke-empowering-with-integrity-slides.pdf`, lastmod: UPDATED },
   ];
   out.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
@@ -533,26 +385,21 @@ ${entries.map((e) => `  <url>
 `);
 }
 
-// llms.txt article list (between markers)
 {
   const llms = read('llms.txt');
   const re = /<!--ARTICLES:START-->[\s\S]*?<!--ARTICLES:END-->/;
   if (!re.test(llms)) throw new Error('llms.txt: missing article markers');
   const lines = [...articles.map((a) => `- [${a.headline}](${a.url}): ${a.description}`), ...elsewhere.map((a) => `- [${a.headline}](${a.external.url}) (${a.displayDate || a.date}, ${a.external.site}): ${a.description}`)];
-  const re2 = /<!--EXPERTISE:START-->[\s\S]*?<!--EXPERTISE:END-->/;
-  if (!re2.test(llms)) throw new Error('llms.txt: missing expertise markers');
-  out.set('llms.txt', llms.replace(re, `<!--ARTICLES:START-->\n${lines.join('\n')}\n<!--ARTICLES:END-->`)
-    .replace(re2, `<!--EXPERTISE:START-->\n${hubs.map((h) => `- [${h.role[0].toUpperCase() + h.role.slice(1)}](${h.url}): ${h.description}`).join('\n')}\n<!--EXPERTISE:END-->`));
+  out.set('llms.txt', llms.replace(re, `<!--ARTICLES:START-->\n${lines.join('\n')}\n<!--ARTICLES:END-->`));
 }
 
-// Atom feed: full article content, absolute links. Google and Bing accept it as a sitemap (robots.txt lists it).
 {
   const abs = (html) => html.replace(/(href|src)="\//g, `$1="${SITE}/`);
   const updated = articles.map((a) => a.dateModified || a.date).sort().pop();
   out.set('feed.xml', `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <title>Writing by ${FULL}</title>
-  <subtitle>Articles on AI forecasting, AI security, model evaluation, interpretability and AI-safety research.</subtitle>
+  <subtitle>Articles on AI engineering, cybersecurity, product development, forecasting and model evaluation.</subtitle>
   <id>${SITE}/articles/</id>
   <link rel="self" type="application/atom+xml" href="${SITE}/feed.xml" />
   <link rel="alternate" type="text/html" href="${SITE}/articles/" />
@@ -574,8 +421,7 @@ ${a.tags.map((t) => `    <category term="${esc(t)}" />`).join('\n')}
 `);
 }
 
-// ---- Write or check ----
-let stale = [];
+const stale = [];
 for (const [f, content] of out) {
   const p = path.join(root, f);
   const current = existsSync(p) ? readFileSync(p, 'utf8') : null;

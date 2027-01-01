@@ -23,4 +23,4 @@ for page in ['index.html','about/index.html']:
         gr=json.loads(ld)['@graph']; p=[n for n in gr if n['@type']=='Person'][0]
         print('JSON-LD types:', [n['@type'] for n in gr]); print('Person.name:', p['name'], '| alternateName:', p.get('alternateName')); print('sameAs:', p.get('sameAs'))
     else: print('JSON-LD: none')
-    print('links to dukersltd/tegerai/transly:', [u in s for u in ('https://dukersltd.com','https://tegerai.tech','https://transly.software')])
+    print('links to selected projects:', [u in s for u in ('https://axioslast-web.vercel.app','https://transly.software','https://tegerai.tech','https://twinforge-theta.vercel.app')])
