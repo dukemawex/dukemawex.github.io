@@ -46,6 +46,9 @@ for (const pg of PAGES) {
   if (pg.kind !== 'article') ok(desc.includes(FULL), at('meta description should name the person in full'));
   else ok(meta('author') === FULL, at('article must declare the author in full'));
   ok(html.includes(`<link rel="canonical" href="${pg.url}" />`), at(`canonical must be ${pg.url}`));
+  ok(html.includes('href="/assets/css/site.css?v=ui2"'), at('versioned stylesheet missing'));
+  ok(html.includes('src="/assets/js/base.js?v=ui2"'), at('versioned base script missing'));
+  if (pg.file === 'index.html') ok(html.includes('src="/assets/js/site.js?v=ui2"'), at('versioned homepage script missing'));
   ok((html.match(/rel="canonical"/g) || []).length === 1, at('exactly one canonical'));
   ok(/^index, follow/.test(meta('robots') || '') && !/noindex/i.test(html), at('page must be indexable (no noindex)'));
   for (const k of ['og:title', 'og:description', 'og:url', 'og:image', 'og:type', 'twitter:card', 'twitter:title', 'twitter:image']) ok(meta(k), at(`missing ${k}`));

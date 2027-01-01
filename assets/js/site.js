@@ -123,8 +123,8 @@ if (heroBg && scene) {
     if (!finePointer.matches || reduceMotion.matches) return;
     const r = heroBg.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    scene.style.setProperty('--mx', `${(x * 14).toFixed(2)}px`);
-    scene.style.setProperty('--my', `${(y * 10).toFixed(2)}px`);
+    scene.style.setProperty('--mx', `${(x * 24).toFixed(2)}px`);
+    scene.style.setProperty('--my', `${(y * 18).toFixed(2)}px`);
   });
   heroBg.addEventListener('pointerleave', () => { scene.style.removeProperty('--mx'); scene.style.removeProperty('--my'); });
 }
@@ -135,8 +135,8 @@ if (portraitFrame) {
     if (!finePointer.matches || reduceMotion.matches) return;
     const r = portraitFrame.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    portraitFrame.style.setProperty('--ry', (x * 10).toFixed(2) + 'deg');
-    portraitFrame.style.setProperty('--rx', (-y * 10).toFixed(2) + 'deg');
+    portraitFrame.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg');
+    portraitFrame.style.setProperty('--rx', (-y * 14).toFixed(2) + 'deg');
   });
   portraitFrame.addEventListener('pointerleave', () => { portraitFrame.style.removeProperty('--rx'); portraitFrame.style.removeProperty('--ry'); });
 }
@@ -155,7 +155,7 @@ cards.forEach(card => {
     card.style.setProperty('--my', (e.clientY - r.top) + 'px');
     if (reduceMotion.matches || card.classList.contains('rise')) return;
     card.classList.add('tilt');
-    card.style.transform = `perspective(1100px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateZ(8px)`;
+    card.style.transform = `perspective(1100px) rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg) translateZ(14px)`;
     card.style.setProperty('--sx', (100 - (x + .5) * 100).toFixed(1) + '%');
   });
   card.addEventListener('pointerleave', () => { card.classList.remove('tilt'); card.style.transform = ''; });
