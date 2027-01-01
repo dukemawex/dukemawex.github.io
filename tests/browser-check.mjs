@@ -105,6 +105,16 @@ try {
     await page.locator('.pcard').first().hover();
     const tilted = await page.waitForFunction(() => document.querySelector('.pcard').classList.contains('tilt'), null, { timeout: 2000 }).then(() => true).catch(() => false);
     if (!tilted) fails.push('interaction: project card did not tilt on pointer hover');
+    const depth = await page.evaluate(() => ({
+      perspective: getComputedStyle(document.querySelector('.project-grid')).perspective,
+      frame: getComputedStyle(document.querySelector('.portrait .frame')).transform,
+      hero: getComputedStyle(document.querySelector('.hero-bg')).backgroundImage,
+      asset: document.querySelector('link[href*="/assets/css/site.css"]').href
+    }));
+    if (depth.perspective === 'none') fails.push('interaction: project perspective is missing');
+    if (depth.frame === 'none') fails.push('interaction: portrait 3D transform is missing');
+    if (!depth.hero.includes('gradient')) fails.push('interaction: hero stage gradient is missing');
+    if (!depth.asset.includes('?v=ui2')) fails.push('interaction: versioned stylesheet is not loaded');
     if (await page.locator('.post-card').count() < 3) fails.push('interaction: homepage writing cards are missing');
     if (await page.locator('.pub').count() !== 6) fails.push('interaction: expected six retained publications');
     if (await page.locator('.pub-tools button').count() !== 6) fails.push('interaction: publication citation controls are missing');

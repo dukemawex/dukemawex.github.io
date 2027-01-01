@@ -69,6 +69,10 @@ npm test            # generated-file freshness + static SEO/link checks + HTML v
 Set `SHOTS=/tmp/site-shots` when running the browser check to capture light/dark screenshots at phone, tablet and
 desktop widths.
 
+Visual releases use `?v=ui2` on shared CSS/JS URLs. Bump that query in `index.html`, `about/index.html`,
+`talks/empowering-with-integrity/index.html`, and `scripts/build-articles.mjs`, then run `npm run articles` so
+returning browsers fetch the new assets.
+
 **When you edit the inline `<script>` in `<head>`** (it's the same on the home, about and speaking pages), its CSP
 hash changes. `npm run check` prints the new `sha256-…` value; paste it into the `Content-Security-Policy` meta tag
 on those pages. Generated article pages inherit the homepage script and CSP when `npm run articles` runs.

@@ -305,7 +305,7 @@
     if (location.protocol === 'file:' || h === 'localhost' || h === '' || /^(127\.|0\.0\.0\.0|\[::1\])/.test(h)) d.classList.add('is-local');
   })(document.documentElement);
 </script>
-<link rel="stylesheet" href="/assets/css/site.css" />
+<link rel="stylesheet" href="/assets/css/site.css?v=ui2" />
 </head>
 <body>
 
@@ -333,6 +333,7 @@
 <div class="wrap">
   <header class="hero">
     <div class="hero-text">
+      <p class="hero-eyebrow"><span aria-hidden="true"></span>Interactive portfolio · 2027</p>
       <h1><span class="h1-name">Emmanuel Effiom Duke</span><span class="h1-tag">AI engineer, researcher &amp; <em>product builder</em>.</span></h1>
       <p class="lede">I design and build focused digital products across fintech, AI security, avatar video and new product initiatives. My current selection brings together AxiosPay, Transly, Teger AI and TwinForge.</p>
       <p class="lede-tail">AI Engineer · Mechanical Engineer · Researcher · Product Builder · Technical Writer</p>
@@ -375,7 +376,7 @@
   <section class="reveal" id="projects" aria-labelledby="projects-h">
     <p class="kicker">Selected work</p>
     <h2 class="h2" id="projects-h">Four products. One focus.</h2>
-    <p class="section-intro">A concentrated selection of products I’m building across fintech, product development, AI security and immersive video. Select a card for a closer look.</p>
+    <p class="section-intro">A concentrated selection of products I’m building across fintech, product development, AI security and immersive video. Move across the cards to tilt them, or select one for a closer look.</p>
     <div class="filters js-only" role="group" aria-label="Filter projects">
       <button class="chip" type="button" data-f="all" aria-pressed="true">All <span class="n"></span></button>
       <button class="chip" type="button" data-f="fin" aria-pressed="false">Fintech <span class="n"></span></button>
@@ -722,7 +723,7 @@
   </div>
 </dialog>
 
-<script src="/assets/js/base.js" defer></script>
-<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/base.js?v=ui2" defer></script>
+<script src="/assets/js/site.js?v=ui2" defer></script>
 </body>
 </html>
