@@ -20,6 +20,8 @@ Canonical pages: https://duker.me/ (overview) and https://duker.me/about/ (full 
 - GitHub: https://github.com/dukemawex
 - LinkedIn: https://www.linkedin.com/in/emmanuel-duke-a5723320b/
 - X: https://x.com/starduke001
+- Metaculus — stardukeza: https://www.metaculus.com/accounts/profile/162515/
+- Metaculus — bots: https://www.metaculus.com/accounts/profile/190782/
 - Google Scholar: https://scholar.google.com/citations?user=Y8si5ZgAAAAJ
 - SciProfiles: https://sciprofiles.com/profile/EmmanuelDuke
 - ORCID: https://orcid.org/0009-0009-9311-2792

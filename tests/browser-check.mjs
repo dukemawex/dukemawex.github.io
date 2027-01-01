@@ -23,7 +23,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
 const fails = [];
 const sizes = [['phone', 375, 812], ['tablet', 768, 1024], ['desktop', 1366, 900]];
-const routes = ['/', '/about/', '/articles/', '/articles/metaculus-forecasting-bot/', '/talks/empowering-with-integrity/'];
+const routes = ['/', '/about/', '/articles/', '/articles/ai-outlook-jetbrains/', '/articles/metaculus-forecasting-bot/', '/talks/empowering-with-integrity/'];
 
 try {
   for (const route of routes) for (const theme of ['light', 'dark']) for (const [name, width, height] of sizes) {
@@ -42,6 +42,11 @@ try {
     if (t !== theme) fails.push(`${tag}: theme resolved to ${t}`);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (over > 0) fails.push(`${tag}: horizontal overflow ${over}px`);
+    if (route.includes('ai-outlook-jetbrains') || route.includes('metaculus-forecasting-bot')) {
+      for (const id of ['162515', '190782']) {
+        if (await page.locator(`a[href="https://www.metaculus.com/accounts/profile/${id}/"]`).count() < 1) fails.push(`${tag}: contextual Metaculus profile ${id} is not linked`);
+      }
+    }
     if (route === '/') {
       const transform = await page.evaluate(() => getComputedStyle(document.querySelector('.hero-text')).transform);
       if (transform !== 'none') fails.push(`${tag}: reduced-motion hero transform is ${transform}`);
@@ -103,6 +108,9 @@ try {
     if (await page.locator('.post-card').count() < 3) fails.push('interaction: homepage writing cards are missing');
     if (await page.locator('.pub').count() !== 6) fails.push('interaction: expected six retained publications');
     if (await page.locator('.pub-tools button').count() !== 6) fails.push('interaction: publication citation controls are missing');
+    for (const id of ['162515', '190782']) {
+      if (await page.locator(`a[href="https://www.metaculus.com/accounts/profile/${id}/"]`).count() < 1) fails.push(`interaction: Metaculus profile ${id} is not linked`);
+    }
     const bodyText = await page.locator('body').innerText();
     if (/Dukers|dukersltd/i.test(bodyText)) fails.push('interaction: removed content is visible');
     errs.filter((e) => !/fonts\.g|ERR_FAILED/.test(e)).forEach((e) => fails.push(`interaction: ${e}`));
@@ -121,4 +129,4 @@ try {
 }
 
 if (fails.length) { console.error([...new Set(fails)].map((f) => '✗ ' + f).join('\n')); process.exit(1); }
-console.log('✓ browser checks passed (5 pages × 6 viewport/theme combos, interactions, axe, CSP, no failed requests)');
+console.log('✓ browser checks passed (6 pages × 6 viewport/theme combos, interactions, axe, CSP, no failed requests)');

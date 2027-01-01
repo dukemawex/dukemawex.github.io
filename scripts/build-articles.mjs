@@ -105,6 +105,8 @@ const footer = `<footer>
       <a href="https://github.com/dukemawex" rel="me">GitHub</a>
       <a href="https://www.linkedin.com/in/emmanuel-duke-a5723320b/" rel="me">LinkedIn</a>
       <a href="https://x.com/starduke001" rel="me">X</a>
+      <a href="https://www.metaculus.com/accounts/profile/162515/" rel="me">Metaculus — stardukeza</a>
+      <a href="https://www.metaculus.com/accounts/profile/190782/" rel="me">Metaculus — bots</a>
       <a href="https://scholar.google.com/citations?user=Y8si5ZgAAAAJ&amp;hl=en" rel="me">Scholar</a>
       <a href="https://sciprofiles.com/profile/EmmanuelDuke" rel="me">SciProfiles</a>
       <a href="https://orcid.org/0009-0009-9311-2792" rel="me">ORCID</a>
@@ -239,7 +241,7 @@ for (const a of articles) {
       '@type': 'Person',
       name: FULL,
       url: `${SITE}/`,
-      sameAs: ['https://github.com/dukemawex', 'https://huggingface.co/duke01', 'https://x.com/starduke001', 'https://www.linkedin.com/in/emmanuel-duke-a5723320b/'],
+      sameAs: ['https://github.com/dukemawex', 'https://huggingface.co/duke01', 'https://x.com/starduke001', 'https://www.linkedin.com/in/emmanuel-duke-a5723320b/', 'https://www.metaculus.com/accounts/profile/162515/', 'https://www.metaculus.com/accounts/profile/190782/'],
     },
     publisher: { '@id': PERSON }, isPartOf: { '@id': WEBSITE },
     image: ogAbs,

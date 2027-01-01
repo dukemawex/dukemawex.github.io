@@ -186,8 +186,16 @@ const homeGraph = JSON.parse(home.match(/<script type="application\/ld\+json">([
 ok(homeGraph.filter((n) => n['@type'] === 'ScholarlyArticle').length === pubs.length, 'homepage needs one ScholarlyArticle per publication');
 ok(homeGraph.filter((n) => n['@type'] === 'ScholarlyArticle').every((n) => n.author.some((a) => a['@id'] === 'https://duker.me/#person')), 'every ScholarlyArticle must credit the Person');
 for (const f of ['index.html', 'about/index.html', 'talks/empowering-with-integrity/index.html', 'articles/index.html']) {
-  for (const u of ['https://scholar.google.com/citations?user=Y8si5ZgAAAAJ', 'https://sciprofiles.com/profile/EmmanuelDuke', 'https://orcid.org/0009-0009-9311-2792']) ok(read(f).includes(u), `${f}: research profile link missing: ${u}`);
+  for (const u of ['https://scholar.google.com/citations?user=Y8si5ZgAAAAJ', 'https://sciprofiles.com/profile/EmmanuelDuke', 'https://orcid.org/0009-0009-9311-2792', 'https://www.metaculus.com/accounts/profile/162515/', 'https://www.metaculus.com/accounts/profile/190782/']) ok(read(f).includes(u), `${f}: profile link missing: ${u}`);
 }
+
+for (const u of ['https://www.metaculus.com/accounts/profile/162515/', 'https://www.metaculus.com/accounts/profile/190782/']) ok(JSON.parse(persons[0]).sameAs.includes(u), `Person sameAs missing Metaculus profile: ${u}`);
+
+for (const f of ['articles/ai-outlook-jetbrains/index.html', 'articles/metaculus-forecasting-bot/index.html']) {
+  for (const u of ['https://www.metaculus.com/accounts/profile/162515/', 'https://www.metaculus.com/accounts/profile/190782/']) ok(read(f).includes(`href="${u}"`), `${f}: contextual Metaculus link missing: ${u}`);
+}
+ok(read('articles/llm-knowledge-cutoff-probe/index.html').includes(`href="https://www.metaculus.com/accounts/profile/190782/"`), 'knowledge-cutoff write-up: contextual Metaculus bots link missing');
+ok(read('feed.xml').includes('https://www.metaculus.com/accounts/profile/162515/') && read('feed.xml').includes('https://www.metaculus.com/accounts/profile/190782/'), 'feed.xml: contextual Metaculus links missing');
 
 const publishedFiles = [...PAGES.map((p) => p.file), '404.html', 'feed.xml', 'llms.txt', 'site.webmanifest'];
 for (const f of publishedFiles) {
@@ -195,6 +203,7 @@ for (const f of publishedFiles) {
   ok(!/Dukers|dukersltd/i.test(html), `${f}: removed company reference remains`);
   ok(!/\bfounder\s+of\b/i.test(html), `${f}: removed founder reference remains`);
   ok(!/\/expertise\//.test(html), `${f}: obsolete expertise link remains`);
+  ok(!html.includes('https://www.metaculus.com/accounts/profile/stardukeza/'), `${f}: outdated Metaculus vanity URL remains`);
 }
 
 const robots = read('robots.txt');
