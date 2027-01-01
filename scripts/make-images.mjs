@@ -25,8 +25,8 @@ const og = `<!doctype html><html><head><style>
   .p::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0f16 0,rgba(11,15,22,0) 30%)}
 </style></head><body>
   <div><p class="k">duker.me</p><h1>Emmanuel Effiom Duke</h1>
-  <ul><li>AI Engineer</li><li>Mechanical Engineer</li><li>Researcher</li></ul>
-  <p class="u">Founder, Dukers LTD</p></div>
+  <ul><li>AI Engineer</li><li>Mechanical Engineer</li><li>Researcher</li><li>Product Builder</li></ul>
+  <p class="u">AI products · Software · Technical writing</p></div>
   <div class="p"><img src="${portrait}" alt=""></div>
 </body></html>`;
 

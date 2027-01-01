@@ -1,38 +1,30 @@
 # Emmanuel Effiom Duke
 
-> Personal site of Emmanuel Effiom Duke (also Emmanuel Duke): AI builder, mechanical engineer, technology entrepreneur and researcher based in Enugu State, Nigeria. Founder of Dukers LTD. B.Eng. Mechanical Engineering, University of Nigeria, Nsukka.
+> Personal site of Emmanuel Effiom Duke (also Emmanuel Duke): AI engineer, mechanical engineer, researcher and product builder based in Enugu State, Nigeria. Selected products: AxiosPay, Transly, Teger AI and TwinForge. B.Eng. Mechanical Engineering, University of Nigeria, Nsukka.
 
 Canonical pages: https://duker.me/ (overview) and https://duker.me/about/ (full biography). All content is plain HTML.
 
 ## Sections
 
-- [Ventures](https://duker.me/#ventures): Dukers LTD (founder, https://dukersltd.com), Teger AI (https://tegerai.tech), Transly (https://transly.software)
-- [Projects](https://duker.me/#projects): AI-safety research code, fintech (AxiosPay), agriculture, geospatial and security projects
+- [Projects](https://duker.me/#projects): AxiosPay (https://axioslast-web.vercel.app), Transly (https://transly.software), Teger AI (https://tegerai.tech) and TwinForge (https://twinforge-theta.vercel.app)
 - [About](https://duker.me/about/): full biography
-- [Experience](https://duker.me/#experience): roles and dates
-- [Research](https://duker.me/#publications): research interests and publications
+- [Experience](https://duker.me/#experience): roles and dates, including Head of Market Research & Growth at The Upskill Space from Jun 2026 to 31 Dec 2026
+- [Research](https://duker.me/#publications): research interests and publications synced from ORCID
 - [Writing](https://duker.me/articles/): articles and technical notes
 - [Community](https://duker.me/#leadership): mentoring and leadership
 - [Speaking](https://duker.me/talks/empowering-with-integrity/): keynote at the University of Ilorin (4 Nov 2026) — Empowering with Integrity; [slides PDF](https://duker.me/speaking/emmanuel-duke-empowering-with-integrity-slides.pdf)
-- [Contact](https://duker.me/#contact): emmanuel.duke@dukersltd.com
+- [Contact](https://duker.me/#contact): duke.emmanueleffiom@gmail.com
 
 ## Profiles
 
 - GitHub: https://github.com/dukemawex
 - LinkedIn: https://www.linkedin.com/in/emmanuel-duke-a5723320b/
+- X: https://x.com/starduke001
+- Metaculus — stardukeza: https://www.metaculus.com/accounts/profile/162515/
+- Metaculus — bots: https://www.metaculus.com/accounts/profile/190782/
 - Google Scholar: https://scholar.google.com/citations?user=Y8si5ZgAAAAJ
 - SciProfiles: https://sciprofiles.com/profile/EmmanuelDuke
-- X: https://x.com/starduke001
-
-## Expertise
-
-<!--EXPERTISE:START-->
-- [AI engineer](https://duker.me/expertise/ai-engineer/): Emmanuel Effiom Duke is an AI engineer who builds LLM products end to end: Teger AI for phishing defence, a Metaculus forecasting bot, and evaluation tools.
-- [AI safety researcher](https://duker.me/expertise/ai-safety-researcher/): Emmanuel Effiom Duke is an AI safety researcher working on mechanistic interpretability, SPD mechanism clustering, deception features and model auditing.
-- [AI security engineer](https://duker.me/expertise/ai-security/): Emmanuel Effiom Duke builds AI security: explainable social-engineering and phishing detection (Teger AI), prompt-injection-aware design and model audits.
-- [AI forecasting and LLM evaluation](https://duker.me/expertise/ai-forecasting/): Emmanuel Effiom Duke builds AI forecasting systems and LLM evaluations: a Metaculus bot, 7th place in AI Outlook With JetBrains, and a knowledge-cutoff probe.
-- [Mechanical engineer and energy researcher](https://duker.me/expertise/mechanical-engineer/): Emmanuel Effiom Duke is a mechanical engineer (B.Eng., University of Nigeria, Nsukka) researching CFD, energy optimisation and air quality.
-<!--EXPERTISE:END-->
+- ORCID: https://orcid.org/0009-0009-9311-2792
 
 ## Articles
 

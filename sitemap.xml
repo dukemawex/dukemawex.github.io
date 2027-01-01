@@ -2,45 +2,21 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://duker.me/</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <image:image><image:loc>https://duker.me/assets/photos/portrait.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://duker.me/about/</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <image:image><image:loc>https://duker.me/assets/photos/headshot-960.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://duker.me/expertise/</loc>
-    <lastmod>2026-11-19</lastmod>
-  </url>
-  <url>
-    <loc>https://duker.me/expertise/ai-engineer/</loc>
-    <lastmod>2026-11-19</lastmod>
-  </url>
-  <url>
-    <loc>https://duker.me/expertise/ai-safety-researcher/</loc>
-    <lastmod>2026-11-19</lastmod>
-  </url>
-  <url>
-    <loc>https://duker.me/expertise/ai-security/</loc>
-    <lastmod>2026-11-19</lastmod>
-  </url>
-  <url>
-    <loc>https://duker.me/expertise/ai-forecasting/</loc>
-    <lastmod>2026-11-19</lastmod>
-  </url>
-  <url>
-    <loc>https://duker.me/expertise/mechanical-engineer/</loc>
-    <lastmod>2026-11-19</lastmod>
-  </url>
-  <url>
     <loc>https://duker.me/articles/</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://duker.me/articles/ai-outlook-jetbrains/</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <image:image><image:loc>https://duker.me/assets/articles/jetbrains-leaderboard.png</image:loc></image:image>
   </url>
   <url>
@@ -50,11 +26,11 @@
   </url>
   <url>
     <loc>https://duker.me/articles/metaculus-forecasting-bot/</loc>
-    <lastmod>2026-10-08</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://duker.me/articles/llm-knowledge-cutoff-probe/</loc>
-    <lastmod>2026-10-08</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <image:image><image:loc>https://duker.me/assets/articles/knowledge-cutoff.png</image:loc></image:image>
   </url>
   <url>
@@ -88,12 +64,12 @@
   </url>
   <url>
     <loc>https://duker.me/talks/empowering-with-integrity/</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <image:image><image:loc>https://duker.me/assets/photos/keynote-ilorin-01.jpg</image:loc></image:image>
     <image:image><image:loc>https://duker.me/assets/talks/empowering-with-integrity/slide-01.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://duker.me/speaking/emmanuel-duke-empowering-with-integrity-slides.pdf</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
 </urlset>
